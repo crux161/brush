@@ -1,5 +1,6 @@
 # Original NS2 cases, run with brush --noprofile --norc /work/scripts.sh.
 export PATH=/bin
+printf 'NS2 SCRIPT SUITE START\n'
 fail() { printf 'NS2 FAIL: %s\n' "$1" >&2; exit 90; }
 check() { [ "$2" = "$3" ] || fail "$1: <$2> != <$3>"; printf 'NS2 OK: %s\n' "$1"; }
 

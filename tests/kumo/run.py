@@ -13,8 +13,13 @@ def verify(serial, status):
     """Every case must run: an expansion error can otherwise skip a check command."""
     script = Path(__file__).with_name("scripts.sh").read_text()
     expected = re.findall(r'^check ([\w-]+) ', script, re.MULTILINE)
+    start = serial.find("NS2 SCRIPT SUITE START\n")
+    end = serial.find("NS2 SCRIPT SUITE GREEN\n", max(start, 0))
+    # Firmware has its own diagnostics (e.g. the OPI5's unused MMC device).
+    # Errors inside the suite still reject a zero exit status and all markers.
+    serial = serial[start:end] if start >= 0 and end > start else ""
     missing = [case for case in expected if "NS2 OK: " + case + "\n" not in serial]
-    passed = (status == 0 and "NS2 SCRIPT SUITE GREEN" in serial and not missing
+    passed = (status == 0 and start >= 0 and end > start and not missing
               and "error:" not in serial and "NS2 FAIL:" not in serial and "TOWER" not in serial)
     return {"status": status, "passed": passed, "missing": missing, "cases": len(expected)}
 
