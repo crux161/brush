@@ -1,0 +1,21 @@
+name: "Native launch descriptor mapping"
+incompatible_platforms: ["wasi", "windows"]
+cases:
+  - name: "High descriptor survives external launch"
+    stdin: |
+      "$0" --inherit-fd=63 -c 'printf "high-fd\n" >&63' 63>&1
+    expected_exit_code: 0
+    expected_stdout: |
+      high-fd
+    expected_stderr: ""
+
+  - name: "Concurrent pipe stages close write ends at completion"
+    stdin: |
+      "$0" -c 'printf "first\nsecond\n"' | "$0" -c 'while read -r line; do printf "[%s]\n" "$line"; done'
+      printf 'after-eof\n'
+    expected_exit_code: 0
+    expected_stdout: |
+      [first]
+      [second]
+      after-eof
+    expected_stderr: ""

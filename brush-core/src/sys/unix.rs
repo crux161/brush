@@ -8,6 +8,9 @@ pub(crate) use crate::sys::os_pipes as pipes;
 pub(crate) mod network;
 pub mod poll;
 use crate::error;
+#[cfg(target_os = "kumo")]
+pub use crate::sys::kumo_process as process;
+#[cfg(not(target_os = "kumo"))]
 pub use crate::sys::tokio_process as process;
 pub mod resource;
 pub mod signal;

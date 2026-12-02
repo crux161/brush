@@ -22,6 +22,8 @@ pub(crate) mod stubs;
 
 #[cfg(any(unix, windows))]
 pub(crate) mod hostname;
+#[cfg(target_os = "kumo")]
+pub mod kumo_process;
 #[cfg(any(unix, windows))]
 pub(crate) mod os_pipes;
 #[cfg(any(unix, windows))]

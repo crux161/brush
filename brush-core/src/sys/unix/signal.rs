@@ -183,6 +183,13 @@ pub(crate) fn poll_for_stopped_child(pid: sys::process::ProcessId) -> Result<boo
 }
 
 #[cfg(not(any(target_os = "netbsd", target_os = "openbsd")))]
+#[cfg_attr(
+    target_os = "kumo",
+    allow(
+        clippy::missing_const_for_fn,
+        reason = "dispatches to non-const waits on other platforms"
+    )
+)]
 fn waitid_for(
     pid: sys::process::ProcessId,
     flags: nix::sys::wait::WaitPidFlag,
@@ -200,7 +207,12 @@ fn waitid_for(
     waitid_all(flags)
 }
 
-#[cfg(not(any(target_os = "macos", target_os = "netbsd", target_os = "openbsd")))]
+#[cfg(not(any(
+    target_os = "macos",
+    target_os = "netbsd",
+    target_os = "openbsd",
+    target_os = "kumo"
+)))]
 fn waitid_one(
     pid: sys::process::ProcessId,
     flags: nix::sys::wait::WaitPidFlag,
@@ -212,8 +224,9 @@ fn waitid_one(
 }
 
 // nix does not expose `waitid` on NetBSD/OpenBSD, and `waitpid` would reap a child
-// that has exited, so don't look.
-#[cfg(any(target_os = "netbsd", target_os = "openbsd"))]
+// that has exited, so don't look. KUMO has no job-control stop events; its
+// launcher alone reaps each child with waitpid.
+#[cfg(any(target_os = "netbsd", target_os = "openbsd", target_os = "kumo"))]
 #[allow(clippy::unnecessary_wraps, reason = "matches other platforms")]
 const fn waitid_one(
     _pid: sys::process::ProcessId,
