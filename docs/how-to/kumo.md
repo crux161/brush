@@ -30,7 +30,9 @@ Regular-file descriptors follow the SDK's existing reopen-by-path contract:
 parent and child offsets are independent, and a renamed or unlinked path can
 prevent startup.
 
-Process groups, sessions, foreground-terminal handoff and stop events are deferred.
+Interactive shells use their passed terminal capability and keep job control off
+by default. Process groups, sessions, foreground-terminal handoff and stop events
+are deferred.
 Native image replacement is unavailable, so `exec PROGRAM` reports unsupported;
 descriptor-only `exec` remains a shell operation. Upstream brush also does not yet
 implement `wait PID`. Its asynchronous jobs run as internal tasks and do not

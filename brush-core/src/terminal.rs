@@ -10,6 +10,9 @@ pub struct TerminalControl {
 impl TerminalControl {
     /// Acquire the terminal for the shell.
     pub fn acquire() -> Result<Self, error::Error> {
+        if sys::terminal::get_process_group_id().is_none() {
+            return Ok(Self { prev_fg_pid: None });
+        }
         // Mask out SIGTTOU *first*. If `lead_new_process_group` succeeds in
         // moving us into a new process group, the subsequent `tcsetpgrp` call
         // in `move_self_to_foreground` is a "write to the controlling

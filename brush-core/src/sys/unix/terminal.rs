@@ -85,8 +85,23 @@ pub fn get_parent_process_id() -> Option<sys::process::ProcessId> {
 }
 
 /// Get the process group ID for this process's process group.
+#[cfg_attr(
+    target_os = "kumo",
+    allow(
+        clippy::missing_const_for_fn,
+        reason = "queries the OS on other platforms"
+    )
+)]
 pub fn get_process_group_id() -> Option<sys::process::ProcessId> {
-    Some(nix::unistd::getpgrp().as_raw())
+    #[cfg(target_os = "kumo")]
+    {
+        // Terminal access is a passed capability; process groups are deferred.
+        None
+    }
+    #[cfg(not(target_os = "kumo"))]
+    {
+        Some(nix::unistd::getpgrp().as_raw())
+    }
 }
 
 /// Get the foreground process ID of the attached terminal.
@@ -105,6 +120,9 @@ pub fn move_to_foreground(pid: sys::process::ProcessId) -> Result<(), error::Err
 /// Moves the current process to the foreground of the attached terminal.
 // This function needs to return `std::io::Error` so that the OS error code can be recovered.
 pub fn move_self_to_foreground() -> Result<(), std::io::Error> {
+    if get_process_group_id().is_none() {
+        return Ok(());
+    }
     if std::io::stdin().is_terminal() {
         let pgid = nix::unistd::getpgid(None)?;
 
